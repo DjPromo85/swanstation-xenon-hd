@@ -130,16 +130,12 @@ elseif(${CMAKE_SYSTEM_PROCESSOR} STREQUAL "arm" OR ${CMAKE_SYSTEM_PROCESSOR} STR
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -marm -march=armv7-a")
   endif()
 elseif(XSDK OR ${CMAKE_SYSTEM_PROCESSOR} STREQUAL "powerpc")
-  # The Xbox 360's PowerPC, and big-endian PowerPC Linux to test on under qemu-ppc: the recompiler is the PowerPC
-  # backend's, without fastmem.
   set(CPU_ARCH "powerpc")
 else()
   message(FATAL_ERROR "Unknown system processor: " ${CMAKE_SYSTEM_PROCESSOR})
 endif()
 
-# PowerPC builds have the software renderer only: the console has no OpenGL or Vulkan, and 32-bit PowerPC Linux has no
-# 64-bit atomics for Vulkan's handles (common/lockfree.h's AtomicSlot).
-if(${CPU_ARCH} STREQUAL "powerpc")
+if(${CPU_ARCH} STREQUAL "powerpc" AND NOT XSDK)
   set(SOFTWARE_RENDERER_ONLY ON)
 endif()
 
