@@ -1,11 +1,11 @@
 # No OpenGL or Vulkan where there's the software renderer only.
-if(NOT SOFTWARE_RENDERER_ONLY)
+if ( NOT SOFTWARE_RENDERER_ONLY AND NOT XSDK)
   add_subdirectory(glad)
 endif()
 add_subdirectory(stb)
 add_subdirectory(libchdr EXCLUDE_FROM_ALL)
 add_subdirectory(xxhash)
-if(NOT SOFTWARE_RENDERER_ONLY)
+if ( NOT SOFTWARE_RENDERER_ONLY AND NOT XSDK)
   add_subdirectory(vulkan-loader)
 endif()
 if(XSDK)
