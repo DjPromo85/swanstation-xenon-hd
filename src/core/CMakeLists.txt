@@ -121,6 +121,16 @@ if(SOFTWARE_RENDERER_ONLY)
   set_property(TARGET core PROPERTY SOURCES ${core_sources})
   target_link_libraries(core PUBLIC Threads::Threads common miniz libretro-common)
   target_link_libraries(core PRIVATE openbios stb xxhash)
+elseif(XSDK)
+  # Xbox 360: the hardware renderer on vulkan4xenon (a Vulkan 1.0 subset over xsdk's GPU layer).
+  # No desktop loader/GLAD and no GL backend; gpu_hw_vulkan.cpp is the only hardware renderer here.
+  target_link_libraries(core PUBLIC Threads::Threads common miniz libretro-common vulkan4xenon)
+  target_link_libraries(core PRIVATE openbios stb xxhash)
+  get_target_property(core_sources core SOURCES)
+  list(FILTER core_sources EXCLUDE REGEX "^gpu_hw_opengl")
+  set_property(TARGET core PROPERTY SOURCES ${core_sources})
+  # vulkan4xenon must provide <vulkan/vulkan.h> and the entry points the loader normally would.
+  target_include_directories(core PUBLIC "${VULKAN4XENON_DIR}/include")
 else()
   target_link_libraries(core PUBLIC Threads::Threads common miniz libretro-common vulkan-loader)
   target_link_libraries(core PRIVATE glad openbios stb xxhash)
